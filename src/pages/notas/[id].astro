@@ -1,0 +1,33 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map((note) => ({
+    params: { id: note.id },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+
+const { Content } = await render(note);
+---
+
+<Layout title="{note.data.title}">
+  <aside class="max-w-3xl mx-auto px-4 py-8">
+    <a href="/" class="text-blue-500 hover:underline">← Volver a notas</a>
+  </aside>
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    <h1 class="text-6xl font-bold mb-4" transition:name={`title-${note.id}`}>{note.data.title}</h1>
+    <p class="text-gray-400 mb-6" transition:name={`description-${note.id}`}>{note.data.descripcion}</p>
+    <p class="text-sm text-gray-500 mb-8">Publicado el {new Date(note.data.date).toLocaleDateString()}</p>
+  </main>
+
+  <section aria-label="Contenido de la nota" class="max-w-3xl mx-auto px-4 py-8">
+    <div class="prose prose-invert">
+      <Content />
+    </div>
+  </section>
+</Layout> 
