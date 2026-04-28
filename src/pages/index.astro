@@ -1,11 +1,25 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const notes = await getCollection('notes');
 ---
 
 <Layout>
-	<Welcome />
+	<main>
+    <h1 class="text-center text-7xl font-extrabold font-sans">Notas</h1>
+  </main>
+
+  <section aria-label="Notas recientes" class="mt-2">
+    <h2 class="text-center text-3xl font-bold mb-4">Notas recientes</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {notes.slice(0, 3).map((note) => (
+        <div class="bg-olive-800 p-4 rounded-lg shadow-md hover:bg-olive-700 hover:shadow-lg transition-shadow transition duration-300">
+          <h3 class="text-xl font-bold mb-2" transition:name={`title-${note.id}`}>{note.data.title}</h3>
+          <p class="text-gray-400 mb-4" transition:name={`description-${note.id}`}>{note.data.descripcion}</p>
+          <a href={`/notas/${note.id}`} class="text-blue-500 hover:underline">Leer más</a>
+        </div>
+      ))}
+    </div>
+  </section>
 </Layout>
