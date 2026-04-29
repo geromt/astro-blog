@@ -1,6 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection, render } from 'astro:content';
+import CatImage from '../../components/CatImage.astro';
+import astroLogo from '../../assets/favicon.svg';
+import { Image } from 'astro:assets';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes');
@@ -15,10 +18,14 @@ const { note } = Astro.props;
 const { Content } = await render(note);
 ---
 
-<Layout title="{note.data.title}">
+<Layout title={note.data.title}>
   <aside class="max-w-3xl mx-auto px-4 py-8">
     <a href="/" class="text-blue-500 hover:underline">← Volver a notas</a>
   </aside>
+  <CatImage server:defer>
+    <Image slot="fallback" src={astroLogo} alt="Astro Logo" class="w-96 h-96 mt-4" />
+  </CatImage>
+
   <main class="max-w-3xl mx-auto px-4 py-8">
     <h1 class="text-6xl font-bold mb-4" transition:name={`title-${note.id}`}>{note.data.title}</h1>
     <p class="text-gray-400 mb-6" transition:name={`description-${note.id}`}>{note.data.descripcion}</p>
@@ -26,8 +33,29 @@ const { Content } = await render(note);
   </main>
 
   <section aria-label="Contenido de la nota" class="max-w-3xl mx-auto px-4 py-8">
+    <img id="cat-image" alt="Random cat" class="mb-4" />
     <div class="prose prose-invert">
       <Content />
     </div>
   </section>
-</Layout> 
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    console.log('Astro page loaded');
+  
+    fetch('https://cataas.com/cat?json=true')
+      .then((response) => response.json())
+      .then((data) => {
+        console.log('Cat image URL:', data.url);
+        const catImageUrl = data.url;
+        const catImageElement = document.getElementById('cat-image') as HTMLImageElement;
+        if (catImageElement) {
+          catImageElement.src = catImageUrl;
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching cat image:', error);
+      });
+  });
+</script>

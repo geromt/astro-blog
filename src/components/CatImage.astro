@@ -1,0 +1,10 @@
+---
+import { CAT_API_ENDPOINT } from 'astro:env/server';
+
+
+const res = await fetch(CAT_API_ENDPOINT)
+const catData = await res.json();
+  
+---
+
+<img id="cat-image" alt="Random Cat Image" src={catData.url} class="w-96 h-96 mt-4" />
